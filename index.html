@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SCart</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="apple-touch-icon" href="./logo.png">
+    <link rel="icon" type="image/png" href="./logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Real Barcode/QR Scanning Library -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <!-- Real QR Code Generation Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="bg-slate-50 text-slate-900 selection:bg-indigo-100">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-28 left-6 right-6 z-[200] flex justify-center">
+        <div class="bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3">
+            <div id="toast-icon" class="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center">
+                <i data-lucide="check" class="w-4 h-4"></i>
+            </div>
+            <p id="toast-msg" class="text-sm font-bold tracking-tight">Success!</p>
+        </div>
+    </div>
+
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="page active bg-indigo-600 items-center justify-center text-white overflow-hidden">
+        <div
+            class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-indigo-500 via-indigo-600 to-indigo-800">
+        </div>
+        <div class="text-center relative z-10">
+            <div class="bg-white p-7 rounded-[2.5rem] inline-block mb-8 shadow-[0_20px_50px_rgba(79,70,229,0.3)]">
+                <i data-lucide="shopping-bag" class="w-16 h-16 text-indigo-600"></i>
+            </div>
+            <h1 class="text-6xl font-black tracking-tighter">SCart</h1>
+            <p class="text-indigo-100 mt-4 font-semibold tracking-widest uppercase text-xs opacity-70">Scan, Pay, Go!
+                (v2.0)
+            </p>
+        </div>
+    </div>
+
+    <!-- Onboarding -->
+    <div id="onboarding" class="page items-center justify-between p-8 text-center bg-white">
+        <div class="mt-10 w-full relative flex-1 flex flex-col justify-center">
+            <!-- Carousel Container -->
+            <div id="slide-container" class="transition-all duration-500 ease-in-out transform">
+                <div id="onboarding-img"
+                    class="bg-indigo-50 w-72 h-72 rounded-[3rem] mx-auto flex items-center justify-center mb-10 shadow-lg shadow-indigo-100/50 transition-all duration-500">
+                    <i id="slide-icon" data-lucide="sparkles"
+                        class="w-32 h-32 text-indigo-600 transition-all duration-300"></i>
+                </div>
+                <h2 id="onboarding-title" class="text-4xl font-black text-slate-900 leading-tight min-h-[5rem]">Skip
+                    The<br>Queue Forever</h2>
+                <p id="onboarding-desc"
+                    class="text-slate-500 mt-6 px-4 text-lg leading-relaxed font-medium min-h-[5rem]">Scan, Pay, and
+                    Walk out. Experience the future of offline shopping with Smart assistance.</p>
+            </div>
+        </div>
+
+        <div class="w-full pb-8 space-y-6">
+            <!-- Indicators -->
+            <div class="flex justify-center gap-2" id="onboarding-dots">
+                <div class="w-8 h-2 rounded-full bg-indigo-600 transition-all duration-300"></div>
+                <div class="w-2 h-2 rounded-full bg-slate-200 transition-all duration-300"></div>
+                <div class="w-2 h-2 rounded-full bg-slate-200 transition-all duration-300"></div>
+            </div>
+
+            <button onclick="showPage('login-screen')"
+                class="w-full bg-indigo-600 text-white py-6 rounded-[2rem] font-black shadow-xl shadow-indigo-200 active:scale-95 transition-transform">Get
+                Started</button>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="page p-6 items-center justify-center bg-white">
+        <div class="w-full max-w-sm">
+            <div class="text-center mb-10">
+                <div
+                    class="bg-indigo-600 w-16 h-16 rounded-[2rem] flex items-center justify-center text-white mx-auto mb-6 shadow-xl shadow-indigo-200">
+                    <i data-lucide="shopping-bag" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-3xl font-black tracking-tight">Welcome Back</h2>
+                <p class="text-slate-400 text-sm mt-2">Sign in to continue to SCart</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-5">
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1 mb-2 block">Email
+                        Address</label>
+                    <div class="relative">
+                        <i data-lucide="mail"
+                            class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="email" id="login-email" required placeholder="your@email.com"
+                            class="w-full bg-slate-50 py-4 pl-12 pr-4 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:outline-none font-medium text-slate-900 transition-colors">
+                    </div>
+                </div>
+
+                <div>
+                    <label
+                        class="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1 mb-2 block">Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock"
+                            class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="password" id="login-password" required placeholder="••••••••"
+                            class="w-full bg-slate-50 py-4 pl-12 pr-4 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:outline-none font-medium text-slate-900 transition-colors">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="remember-me"
+                            class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-slate-500 font-medium">Remember me</span>
+                    </label>
+                    <a href="#" class="text-indigo-600 font-bold hover:underline">Forgot Password?</a>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-black text-lg shadow-xl shadow-indigo-200 active:scale-95 transition-transform">Sign
+                    In</button>
+            </form>
+
+            <div class="mt-8 text-center">
+                <p class="text-slate-400 text-sm">Don't have an account? <button onclick="showPage('signup-screen')"
+                        class="text-indigo-600 font-bold hover:underline">Sign Up</button></p>
+            </div>
+
+            <div class="mt-6 text-center">
+                <button onclick="showPage('mode-selection')"
+                    class="text-slate-400 text-xs font-medium hover:text-slate-600">Continue as Guest</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Screen -->
+    <div id="signup-screen" class="page p-6 items-center justify-center bg-white">
+        <div class="w-full max-w-sm">
+            <button onclick="showPage('login-screen')"
+                class="flex items-center gap-2 text-slate-400 font-medium mb-6 hover:text-slate-600 transition-colors">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i> Back to Login
+            </button>
+
+            <div class="text-center mb-8">
+                <div
+                    class="bg-indigo-600 w-16 h-16 rounded-[2rem] flex items-center justify-center text-white mx-auto mb-6 shadow-xl shadow-indigo-200">
+                    <i data-lucide="user-plus" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-3xl font-black tracking-tight">Create Account</h2>
+                <p class="text-slate-400 text-sm mt-2">Join SCart for smarter shopping</p>
+            </div>
+
+            <form onsubmit="handleSignup(event)" class="space-y-5">
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1 mb-2 block">Full
+                        Name</label>
+                    <div class="relative">
+                        <i data-lucide="user"
+                            class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="signup-name" required placeholder="John Doe"
+                            class="w-full bg-slate-50 py-4 pl-12 pr-4 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:outline-none font-medium text-slate-900 transition-colors">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1 mb-2 block">Email
+                        Address</label>
+                    <div class="relative">
+                        <i data-lucide="mail"
+                            class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="email" id="signup-email" required placeholder="your@email.com"
+                            class="w-full bg-slate-50 py-4 pl-12 pr-4 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:outline-none font-medium text-slate-900 transition-colors">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1 mb-2 block">Phone
+                        Number</label>
+                    <div class="relative">
+                        <i data-lucide="phone"
+                            class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="tel" id="signup-phone" required placeholder="+91 9876543210"
+                            class="w-full bg-slate-50 py-4 pl-12 pr-4 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:outline-none font-medium text-slate-900 transition-colors">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1 mb-2 block">Create
+                        Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock"
+                            class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="password" id="signup-password" required placeholder="Min. 6 characters"
+                            minlength="6"
+                            class="w-full bg-slate-50 py-4 pl-12 pr-4 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:outline-none font-medium text-slate-900 transition-colors">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1 mb-2 block">Monthly
+                        Budget (₹)</label>
+                    <div class="relative">
+                        <i data-lucide="wallet"
+                            class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="number" id="signup-budget" required placeholder="5000" value="5000"
+                            class="w-full bg-slate-50 py-4 pl-12 pr-4 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:outline-none font-medium text-slate-900 transition-colors">
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3">
+                    <input type="checkbox" id="agree-terms" required
+                        class="mt-1 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                    <label for="agree-terms" class="text-xs text-slate-500 leading-relaxed">I agree to the <a href="#"
+                            class="text-indigo-600 font-bold">Terms of Service</a> and <a href="#"
+                            class="text-indigo-600 font-bold">Privacy Policy</a></label>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-black text-lg shadow-xl shadow-indigo-200 active:scale-95 transition-transform">Create
+                    Account</button>
+            </form>
+
+            <div class="mt-8 text-center">
+                <p class="text-slate-400 text-sm">Already have an account? <button onclick="showPage('login-screen')"
+                        class="text-indigo-600 font-bold hover:underline">Sign In</button></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Screen -->
+    <div id="profile-screen" class="page p-6 pb-28 bg-white">
+        <header class="flex items-center justify-between mb-8">
+            <button onclick="goBack()" class="p-3 bg-slate-50 rounded-2xl">
+                <i data-lucide="chevron-left" class="w-6 h-6"></i>
+            </button>
+            <h2 class="text-2xl font-black">My Profile</h2>
+            <div class="w-12"></div>
+        </header>
+
+        <!-- Profile Header -->
+        <div
+            class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-[3rem] p-8 text-white relative overflow-hidden shadow-2xl shadow-indigo-200 mb-8">
+            <div class="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
+            <div class="relative z-10 flex items-center gap-5">
+                <div class="w-20 h-20 bg-white/20 rounded-[1.5rem] flex items-center justify-center text-3xl font-black"
+                    id="profile-avatar">J</div>
+                <div>
+                    <h3 class="text-xl font-black" id="profile-name">John Doe</h3>
+                    <p class="text-indigo-200 text-sm" id="profile-email">john@example.com</p>
+                    <p class="text-indigo-200 text-xs mt-1" id="profile-phone">+91 9876543210</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loyalty Card -->
+        <div
+            class="bg-gradient-to-r from-amber-500 to-orange-600 rounded-[2.5rem] p-6 text-white shadow-xl shadow-orange-100 mb-8 relative overflow-hidden">
+            <div class="absolute right-0 top-0 w-24 h-24 bg-white/10 rounded-full -mr-12 -mt-12"></div>
+            <div class="relative z-10 flex justify-between items-center">
+                <div>
+                    <p class="text-amber-100 text-[10px] font-black uppercase tracking-widest">Loyalty Points</p>
+                    <p class="text-4xl font-black mt-1" id="profile-points">0</p>
+                    <p class="text-amber-100 text-xs mt-2">Worth ₹<span id="profile-points-value">0</span> in discounts
+                    </p>
+                </div>
+                <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center">
+                    <i data-lucide="star" class="w-8 h-8 text-white fill-white"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Settings -->
+        <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden mb-8">
+            <div class="p-6 border-b border-slate-50">
+                <h4 class="font-black text-sm text-slate-400 uppercase tracking-widest">Account Settings</h4>
+            </div>
+
+            <button onclick="showPage('edit-budget')"
+                class="w-full p-6 flex items-center justify-between hover:bg-slate-50 transition-colors border-b border-slate-50">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="wallet" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-left">
+                        <p class="font-black text-slate-900">Monthly Budget</p>
+                        <p class="text-xs text-slate-400">₹<span id="profile-budget">5000</span></p>
+                    </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-slate-300"></i>
+            </button>
+
+            <button onclick="showPage('purchase-history')"
+                class="w-full p-6 flex items-center justify-between hover:bg-slate-50 transition-colors border-b border-slate-50">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="history" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-left">
+                        <p class="font-black text-slate-900">Purchase History</p>
+                        <p class="text-xs text-slate-400">View past transactions</p>
+                    </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-slate-300"></i>
+            </button>
+
+            <button onclick="showPage('loyalty-rewards')"
+                class="w-full p-6 flex items-center justify-between hover:bg-slate-50 transition-colors border-b border-slate-50">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="gift" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-left">
+                        <p class="font-black text-slate-900">Rewards & Offers</p>
+                        <p class="text-xs text-slate-400">Exclusive deals for you</p>
+                    </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-slate-300"></i>
+            </button>
+
+            <button class="w-full p-6 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="settings" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-left">
+                        <p class="font-black text-slate-900">App Settings</p>
+                        <p class="text-xs text-slate-400">Notifications, theme, etc.</p>
+                    </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-slate-300"></i>
+            </button>
+        </div>
+
+        <!-- Logout Button -->
+        <button onclick="handleLogout()"
+            class="w-full bg-slate-100 text-slate-600 py-4 rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-rose-50 hover:text-rose-600 transition-colors">
+            <i data-lucide="log-out" class="w-5 h-5"></i>
+            Sign Out
+        </button>
+    </div>
+
+    <!-- Edit Budget Screen -->
+    <div id="edit-budget" class="page p-6 pb-28 bg-white">
+        <header class="flex items-center gap-4 mb-12">
+            <button onclick="goBack()" class="p-3 bg-slate-50 rounded-2xl">
+                <i data-lucide="chevron-left" class="w-6 h-6"></i>
+            </button>
+            <h2 class="text-2xl font-black">Edit Budget</h2>
+        </header>
+
+        <div class="bg-white p-8 rounded-[3rem] shadow-sm border border-slate-100">
+            <div class="text-center mb-8">
+                <div
+                    class="w-20 h-20 bg-blue-50 text-blue-600 rounded-[2rem] flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="wallet" class="w-10 h-10"></i>
+                </div>
+                <p class="text-sm text-slate-500 font-medium">Set your monthly shopping limit</p>
+            </div>
+
+            <div class="flex items-center text-6xl font-black text-slate-900 border-b-4 border-slate-100 pb-4 mb-6">
+                <span class="text-blue-600 mr-2">₹</span>
+                <input type="number" id="edit-budget-input" class="w-full bg-transparent outline-none" value="5000">
+            </div>
+
+            <p class="text-slate-400 text-sm leading-relaxed font-medium mb-8">
+                SCart will track your spending and warn you when you approach this limit. This helps you stay in control
+                of your expenses.
+            </p>
+
+            <button onclick="saveBudget()"
+                class="w-full bg-blue-600 text-white py-5 rounded-[2rem] font-black shadow-xl shadow-blue-200 active:scale-95 transition-transform">SAVE
+                CHANGES</button>
+        </div>
+    </div>
+
+    <!-- Loyalty Rewards Screen -->
+    <div id="loyalty-rewards" class="page p-6 pb-28 bg-white">
+        <header class="flex items-center gap-4 mb-8">
+            <button onclick="goBack()" class="p-3 bg-slate-50 rounded-2xl">
+                <i data-lucide="chevron-left" class="w-6 h-6"></i>
+            </button>
+            <h2 class="text-2xl font-black">Rewards & Offers</h2>
+        </header>
+
+        <!-- Points Card -->
+        <div
+            class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-[3rem] p-8 text-white shadow-2xl shadow-purple-200 mb-8 relative overflow-hidden">
+            <div class="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
+            <div class="relative z-10">
+                <p class="text-purple-200 text-xs font-black uppercase tracking-widest mb-4">Available Balance</p>
+                <p class="text-5xl font-black tracking-tighter" id="loyalty-points-display">0</p>
+                <p class="text-purple-200 text-sm mt-2">Points Earned</p>
+
+                <div class="mt-8 bg-white/10 p-4 rounded-2xl backdrop-blur-md">
+                    <p class="text-[10px] text-purple-200 font-black uppercase mb-2">How to Redeem</p>
+                    <p class="text-sm font-medium">Show this screen at the checkout counter to redeem your points as
+                        discounts.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tier Progress -->
+        <div class="bg-white rounded-[2.5rem] p-6 shadow-sm border border-slate-100 mb-8">
+            <h3 class="font-black text-lg mb-4">Your Status</h3>
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="crown" class="w-5 h-5 text-amber-500"></i>
+                    <span class="font-bold text-slate-900" id="loyalty-tier">Silver Member</span>
+                </div>
+                <span class="text-xs text-slate-400" id="tier-progress">250 points to Gold</span>
+            </div>
+            <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                <div id="tier-progress-bar"
+                    class="bg-gradient-to-r from-amber-400 to-amber-600 h-full rounded-full transition-all"
+                    style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Offers -->
+        <h3 class="font-black text-lg mb-4">Exclusive Offers</h3>
+        <div class="space-y-4">
+            <div
+                class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-[2rem] p-5 text-white shadow-lg shadow-emerald-100">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-[10px] font-black uppercase opacity-80">10% OFF</p>
+                        <p class="font-bold text-lg mt-1">On Dairy Products</p>
+                        <p class="text-xs opacity-70 mt-1">Valid until Dec 31, 2026</p>
+                    </div>
+                    <span class="bg-white/20 px-3 py-1 rounded-full text-[10px] font-bold">ACTIVE</span>
+                </div>
+            </div>
+
+            <div
+                class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-[2rem] p-5 text-white shadow-lg shadow-blue-100">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-[10px] font-black uppercase opacity-80">BUY 2 GET 1</p>
+                        <p class="font-bold text-lg mt-1">Free Biscuits</p>
+                        <p class="text-xs opacity-70 mt-1">On Parle-G Products</p>
+                    </div>
+                    <span class="bg-white/20 px-3 py-1 rounded-full text-[10px] font-bold">ACTIVE</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mode Selection -->
+    <div id="mode-selection" class="page p-6 bg-slate-50">
+        <div class="mt-12 text-center mb-10">
+            <h2 class="text-4xl font-black text-slate-900 tracking-tighter">Choose Your Path</h2>
+            <p class="text-slate-400 mt-2 font-medium">Select a role to start shopping</p>
+        </div>
+        <div class="space-y-6 max-w-sm mx-auto w-full">
+            <button onclick="setMode('customer')"
+                class="w-full p-10 bg-white rounded-[3.5rem] text-left shadow-soft border border-slate-100 group transition-all hover:bg-indigo-600 hover:border-indigo-600 overflow-hidden relative">
+                <div
+                    class="absolute -right-8 -top-8 w-32 h-32 bg-indigo-50 rounded-full group-hover:bg-indigo-500/20 transition-colors">
+                </div>
+                <div class="relative z-10">
+                    <div
+                        class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-white group-hover:text-indigo-600 transition-colors">
+                        <i data-lucide="user" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-2xl font-black group-hover:text-white transition-colors">I'm Shopping</h3>
+                    <p class="text-slate-500 text-sm mt-1 group-hover:text-indigo-100 transition-colors">Self-checkout &
+                        improve your shopping experience</p>
+                </div>
+            </button>
+            <button onclick="setMode('cashier')"
+                class="w-full p-10 bg-slate-900 rounded-[3.5rem] text-left shadow-2xl group transition-all hover:bg-indigo-700 overflow-hidden relative">
+                <div class="absolute -right-8 -top-8 w-32 h-32 bg-white/5 rounded-full"></div>
+                <div class="relative z-10">
+                    <div
+                        class="w-14 h-14 bg-white/10 text-white rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="store" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-white">I'm a Cashier</h3>
+                    <p class="text-white/40 text-sm mt-1">Verify cart QR codes</p>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Store Selection -->
+    <div id="store-selection" class="page p-6 bg-slate-50">
+        <header class="flex items-center gap-4 mb-8">
+            <button onclick="showPage('mode-selection')" class="p-3 bg-white rounded-2xl shadow-sm"><i
+                    data-lucide="chevron-left"></i></button>
+            <h2 class="text-2xl font-black">Select Store</h2>
+        </header>
+
+        <div class="space-y-4">
+            <!-- Star Bazaar -->
+            <button onclick="selectStore('Star Bazaar')"
+                class="w-full bg-white p-6 rounded-[2.5rem] shadow-sm border border-slate-100 flex items-center gap-6 group hover:border-indigo-600 transition-all text-left">
+                <div
+                    class="w-20 h-20 bg-emerald-50 rounded-3xl flex items-center justify-center text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                    <i data-lucide="shopping-bag" class="w-10 h-10"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-black text-slate-900">Star Bazaar</h3>
+                    <p class="text-slate-400 text-sm font-medium mt-1">Groceries & Daily Needs</p>
+                    <div class="flex items-center gap-2 mt-3">
+                        <span
+                            class="bg-emerald-100 text-emerald-700 text-[10px] font-black px-2 py-1 rounded-md uppercase">Open</span>
+                        <span class="text-[10px] text-slate-400 font-bold">2.4 km away</span>
+                    </div>
+                </div>
+            </button>
+
+            <!-- D-Mart -->
+            <button onclick="selectStore('D-Mart')"
+                class="w-full bg-white p-6 rounded-[2.5rem] shadow-sm border border-slate-100 flex items-center gap-6 group hover:border-indigo-600 transition-all text-left">
+                <div
+                    class="w-20 h-20 bg-green-50 rounded-3xl flex items-center justify-center text-green-600 group-hover:bg-green-600 group-hover:text-white transition-colors">
+                    <i data-lucide="shopping-cart" class="w-10 h-10"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-black text-slate-900">D-Mart</h3>
+                    <p class="text-slate-400 text-sm font-medium mt-1">Supermarket Chain</p>
+                    <div class="flex items-center gap-2 mt-3">
+                        <span
+                            class="bg-emerald-100 text-emerald-700 text-[10px] font-black px-2 py-1 rounded-md uppercase">Open</span>
+                        <span class="text-[10px] text-slate-400 font-bold">4.1 km away</span>
+                    </div>
+                </div>
+            </button>
+
+            <!-- Reliance Smart -->
+            <button onclick="selectStore('Reliance Smart')"
+                class="w-full bg-white p-6 rounded-[2.5rem] shadow-sm border border-slate-100 flex items-center gap-6 group hover:border-indigo-600 transition-all text-left">
+                <div
+                    class="w-20 h-20 bg-blue-50 rounded-3xl flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <i data-lucide="store" class="w-10 h-10"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-black text-slate-900">Reliance Smart</h3>
+                    <p class="text-slate-400 text-sm font-medium mt-1">Fresh & Smart</p>
+                    <div class="flex items-center gap-2 mt-3">
+                        <span
+                            class="bg-emerald-100 text-emerald-700 text-[10px] font-black px-2 py-1 rounded-md uppercase">Open</span>
+                        <span class="text-[10px] text-slate-400 font-bold">1.2 km away</span>
+                    </div>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Customer Dashboard -->
+    <div id="customer-dashboard" class="page p-6 pb-28 bg-white">
+        <header class="flex justify-between items-center py-4 mb-4">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-indigo-100">
+                    <i data-lucide="user" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-black tracking-tight">Hi, <span id="dashboard-username">Shopper</span></h2>
+                    <p class="text-slate-400 text-[10px] font-black uppercase tracking-widest">Main Branch #04</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="showPage('loyalty-rewards')" class="bg-slate-50 p-2.5 rounded-2xl relative">
+                    <i data-lucide="star" class="w-6 h-6 text-amber-500 fill-amber-500"></i>
+                    <span
+                        class="absolute -top-1 -right-1 bg-rose-500 text-white text-[8px] font-black w-4 h-4 rounded-full flex items-center justify-center border-2 border-white"
+                        id="points-badge-val">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Budget Card -->
+        <div
+            class="bg-indigo-600 rounded-[3rem] p-8 text-white shadow-2xl shadow-indigo-200 relative overflow-hidden group">
+            <div
+                class="absolute right-0 top-0 w-48 h-48 bg-white/10 rounded-full blur-3xl -mr-20 -mt-20 group-hover:scale-110 transition-transform">
+            </div>
+            <div class="relative z-10">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-indigo-100 text-[10px] font-black uppercase tracking-wider opacity-80">Budget
+                            Remaining</p>
+                        <h3 class="text-4xl font-black mt-1 tracking-tighter">₹<span
+                                id="current-budget-display">0.00</span></h3>
+                    </div>
+                    <button onclick="showPage('budget-planner')"
+                        class="bg-white/10 p-3 rounded-2xl backdrop-blur-md hover:bg-white/20 transition-colors">
+                        <i data-lucide="settings-2" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div class="mt-8">
+                    <div class="flex justify-between text-[10px] font-black mb-2 uppercase opacity-80">
+                        <span>Spent: ₹<span id="spent-display">0.00</span></span>
+                        <span id="budget-percentage">0%</span>
+                    </div>
+                    <div class="w-full bg-white/20 h-2.5 rounded-full overflow-hidden">
+                        <div id="budget-progress-bar" class="bg-white h-full transition-all duration-700 ease-out"
+                            style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Access -->
+        <div class="mt-8 grid grid-cols-2 gap-4">
+            <button onclick="startScanning('product')"
+                class="p-6 bg-slate-50 rounded-[2.5rem] flex flex-col items-center border border-slate-100 hover:border-indigo-600 transition-all card-anim group">
+                <div
+                    class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-[1.5rem] flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                    <i data-lucide="maximize" class="w-7 h-7"></i>
+                </div>
+                <span class="font-black text-slate-800 text-sm">Scan Item</span>
+            </button>
+            <button onclick="showPage('purchase-history')"
+                class="p-6 bg-slate-50 rounded-[2.5rem] flex flex-col items-center border border-slate-100 hover:border-indigo-600 transition-all card-anim group">
+                <div
+                    class="w-14 h-14 bg-rose-100 text-rose-600 rounded-[1.5rem] flex items-center justify-center mb-3 group-hover:bg-rose-600 group-hover:text-white transition-all">
+                    <i data-lucide="pie-chart" class="w-7 h-7"></i>
+                </div>
+                <span class="font-black text-slate-800 text-sm">Insights</span>
+            </button>
+        </div>
+
+        <!-- Suggestions -->
+        <div class="mt-10 overflow-hidden">
+            <div class="flex items-center justify-between mb-5 px-1">
+                <h3 class="font-black text-xl tracking-tight flex items-center">
+                    <i data-lucide="sparkles" class="w-5 h-5 mr-2 text-indigo-600"></i> Suggestions
+                </h3>
+            </div>
+            <div id="smart-picks-container" class="flex gap-4 overflow-x-auto no-scrollbar pb-4 -mx-1 px-1">
+                <!-- Suggestions -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scanner -->
+    <div id="scanner-screen" class="page bg-black relative">
+        <div class="absolute top-10 left-0 right-0 z-50 px-6 flex justify-between items-center">
+            <button onclick="stopScanning(); goBack()"
+                class="bg-white/20 p-4 rounded-2xl backdrop-blur-xl text-white"><i data-lucide="x"></i></button>
+            <div class="bg-white/10 px-4 py-2 rounded-full backdrop-blur-xl border border-white/20">
+                <p class="text-white text-xs font-bold uppercase tracking-widest" id="scanner-mode-label">Product Scan
+                </p>
+            </div>
+            <div class="w-12"></div>
+        </div>
+
+        <div class="flex-1 flex flex-col relative">
+            <div id="reader" class="w-full h-full"></div>
+            <!-- Overlay UI -->
+            <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+                <div class="w-72 h-72 border-2 border-white/30 rounded-[3rem] relative">
+                    <div class="absolute top-0 left-0 w-10 h-10 border-t-4 border-l-4 border-blue-500 rounded-tl-3xl">
+                    </div>
+                    <div class="absolute top-0 right-0 w-10 h-10 border-t-4 border-r-4 border-blue-500 rounded-tr-3xl">
+                    </div>
+                    <div
+                        class="absolute bottom-0 left-0 w-10 h-10 border-b-4 border-l-4 border-blue-500 rounded-bl-3xl">
+                    </div>
+                    <div
+                        class="absolute bottom-0 right-0 w-10 h-10 border-b-4 border-r-4 border-blue-500 rounded-br-3xl">
+                    </div>
+                    <!-- Beam animation -->
+                    <div class="absolute top-0 left-0 right-0 h-1 bg-blue-500/50 blur-sm animate-[bounce_2s_infinite]">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-black p-8 text-center">
+            <p class="text-white/60 text-sm mb-6">Align the barcode/QR within the frame</p>
+            <button onclick="toggleFlash()" id="flash-btn"
+                class="bg-white/10 p-4 rounded-full text-white inline-flex items-center gap-2 mb-4">
+                <i data-lucide="zap" class="w-5 h-5"></i>
+            </button>
+            <!-- Manual Entry -->
+            <div id="manual-entry-box" class="hidden flex gap-2">
+                <input type="text" id="manual-barcode" placeholder="Enter barcode manually"
+                    class="flex-1 bg-white/10 text-white rounded-xl px-4 border border-white/20 outline-none">
+                <button onclick="manualScan()"
+                    class="bg-blue-600 text-white px-6 py-3 rounded-xl font-bold">Add</button>
+            </div>
+            <button onclick="document.getElementById('manual-entry-box').classList.toggle('hidden')"
+                class="block w-full text-white/40 text-xs font-bold uppercase mt-2">Manual Entry</button>
+        </div>
+    </div>
+
+    <!-- Product Found Modal -->
+    <div id="product-modal"
+        class="fixed inset-0 z-[100] bg-slate-900/40 backdrop-blur-sm flex items-end justify-center hidden p-4">
+        <div
+            class="bg-white w-full max-w-sm rounded-[3rem] p-8 animate-[slideIn_0.4s_ease-out] shadow-2xl overflow-hidden relative">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-bl-[4rem] -z-0"></div>
+            <div class="relative z-10">
+                <div class="w-16 h-1.5 bg-slate-100 rounded-full mx-auto mb-8"></div>
+                <div class="flex items-center gap-5 mb-8">
+                    <div
+                        class="w-24 h-24 bg-indigo-50 rounded-[2rem] flex items-center justify-center text-indigo-600 shadow-inner">
+                        <i data-lucide="package" class="w-12 h-12"></i>
+                    </div>
+                    <div>
+                        <span id="modal-category"
+                            class="text-[9px] font-black uppercase tracking-widest bg-indigo-100 text-indigo-600 px-3 py-1.5 rounded-full">Category</span>
+                        <h3 id="modal-name" class="text-2xl font-black mt-2 tracking-tight">Product Name</h3>
+                        <div class="flex items-center gap-3 mt-2">
+                            <span id="modal-price" class="text-2xl font-black text-slate-900">₹0.00</span>
+                            <span id="modal-mrp" class="text-sm text-slate-400 line-through font-bold">₹0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="modal-suggestion"
+                    class="bg-indigo-600 text-white p-5 rounded-3xl mb-8 hidden shadow-xl shadow-indigo-100">
+                    <p class="text-[9px] font-black uppercase flex items-center gap-1 opacity-80"><i
+                            data-lucide="sparkles" class="w-3 h-3"></i>Suggestion</p>
+                    <p id="modal-suggestion-text" class="text-sm font-bold mt-1.5">Goes great with Milk! Want to add
+                        that too?</p>
+                </div>
+
+                <!-- Quantity Selector -->
+                <div class="flex items-center justify-center gap-6 mb-8">
+                    <button onclick="updateModalQty(-1)"
+                        class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200 active:scale-95 transition-all">
+                        <i data-lucide="minus" class="w-5 h-5"></i>
+                    </button>
+                    <span id="modal-qty-display" class="text-3xl font-black text-slate-900">1</span>
+                    <button onclick="updateModalQty(1)"
+                        class="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-200 active:scale-95 transition-all">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="flex gap-4">
+                    <button onclick="closeProductModal()"
+                        class="flex-1 py-5 rounded-[1.8rem] font-black text-slate-400 bg-slate-100 hover:bg-slate-200 transition-colors">Close</button>
+                    <button id="add-to-cart-confirm"
+                        class="flex-[1.5] bg-indigo-600 text-white py-5 rounded-[1.8rem] font-black shadow-xl shadow-indigo-200 active:scale-95 transition-transform">Add
+                        to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Screen -->
+    <div id="cart-screen" class="page p-6 pb-28 bg-white">
+        <header class="flex items-center justify-between mb-8 px-1">
+            <div class="flex items-center gap-4">
+                <button onclick="goBack()" class="p-3 bg-slate-50 rounded-2xl"><i data-lucide="chevron-left"
+                        class="w-6 h-6"></i></button>
+                <h2 class="text-3xl font-black tracking-tight">Cart</h2>
+            </div>
+            <div class="bg-indigo-50 text-indigo-600 px-4 py-2 rounded-2xl text-[10px] font-black tracking-widest uppercase"
+                id="cart-count">0 ITEMS</div>
+        </header>
+
+        <div id="cart-items" class="space-y-5 flex-1 overflow-y-auto no-scrollbar pb-10">
+            <!-- Items -->
+            <div id="empty-cart" class="text-center py-20 flex flex-col items-center">
+                <div
+                    class="w-32 h-32 bg-indigo-50 rounded-[3rem] flex items-center justify-center mb-8 text-indigo-200">
+                    <i data-lucide="shopping-basket" class="w-16 h-16"></i>
+                </div>
+                <h3 class="text-xl font-black text-slate-900 mb-2 tracking-tight">Empty Cart</h3>
+                <p class="text-slate-400 font-medium px-10 mb-8">Scan items to see them here and start your checkout
+                    process.</p>
+                <button onclick="startScanning('product')"
+                    class="bg-indigo-600 text-white px-8 py-4 rounded-3xl font-black shadow-lg shadow-indigo-100">START
+                    SCANNING</button>
+            </div>
+        </div>
+
+        <div id="cart-summary"
+            class="hidden mt-4 bg-slate-900 rounded-[3.5rem] p-10 text-white shadow-2xl relative overflow-hidden">
+            <div class="absolute right-0 bottom-0 w-32 h-32 bg-white/5 rounded-full blur-2xl"></div>
+            <div class="relative z-10 space-y-4 mb-8">
+                <div class="flex justify-between items-center opacity-60">
+                    <span class="text-xs font-black uppercase tracking-widest">Subtotal</span>
+                    <span id="cart-subtotal" class="font-black">₹0.00</span>
+                </div>
+                <div class="flex justify-between items-center text-emerald-400">
+                    <span class="text-xs font-black uppercase tracking-widest">Savings</span>
+                    <span id="cart-savings" class="font-black">-₹0.00</span>
+                </div>
+                <div class="border-t border-white/10 pt-4 flex justify-between items-end">
+                    <div>
+                        <p class="text-[10px] font-black uppercase tracking-widest opacity-40 mb-1">Total Bill</p>
+                        <span class="text-4xl font-black tracking-tighter" id="cart-total">₹0.00</span>
+                    </div>
+                    <button onclick="generateCheckoutQR()"
+                        class="bg-indigo-600 p-5 rounded-3xl shadow-xl shadow-indigo-900/50">
+                        <i data-lucide="qr-code" class="w-8 h-8"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Display Screen -->
+    <div id="checkout-qr" class="page p-6 items-center">
+        <header class="w-full flex items-center gap-4 mb-10">
+            <button onclick="goBack()" class="p-3 bg-white rounded-2xl shadow-sm"><i
+                    data-lucide="chevron-left"></i></button>
+            <h2 class="text-2xl font-black">Secure Checkout</h2>
+        </header>
+
+        <div
+            class="bg-white p-10 rounded-[3.5rem] shadow-2xl border border-slate-50 text-center w-full max-w-sm flex flex-col items-center">
+            <div id="qr-code-canvas" class="p-4 bg-white border-8 border-slate-50 rounded-[2.5rem] mb-8">
+                <!-- Real QR generated here -->
+            </div>
+            <h3 class="text-xl font-black mb-2">Show to Cashier</h3>
+            <p class="text-slate-400 text-xs font-medium px-6 leading-relaxed">This QR contains your cart data. No
+                internet required for verification.</p>
+
+            <div class="mt-8 bg-slate-50 w-full p-5 rounded-3xl flex justify-between items-center">
+                <div class="text-left">
+                    <p class="text-[10px] text-slate-400 font-black uppercase">Final Bill</p>
+                    <p class="text-2xl font-black text-slate-900" id="qr-total">₹0.00</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] text-slate-400 font-black uppercase">Items</p>
+                    <p class="text-xl font-black text-blue-600" id="qr-count-val">0</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-10 flex flex-col items-center">
+            <div class="animate-bounce mb-2">
+                <i data-lucide="chevron-down" class="text-blue-600"></i>
+            </div>
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-widest">Awaiting Verification</p>
+        </div>
+
+        <button onclick="completePaymentSim()"
+            class="mt-auto mb-10 text-blue-600 font-black uppercase text-xs border-b-2 border-blue-600 tracking-tighter">Skip
+            to Success (Demo)</button>
+    </div>
+
+    <!-- Insights Screen -->
+    <div id="purchase-history" class="page p-6">
+        <header class="flex items-center gap-4 mb-8">
+            <button onclick="goBack()" class="p-3 bg-white rounded-2xl shadow-sm"><i
+                    data-lucide="chevron-left"></i></button>
+            <h2 class="text-2xl font-black">Insights</h2>
+        </header>
+
+        <div class="bg-white p-6 rounded-[2.5rem] shadow-sm border border-slate-100 mb-8">
+            <h3 class="font-black text-sm text-slate-400 uppercase tracking-widest mb-6 flex items-center">
+                <i data-lucide="pie-chart" class="w-4 h-4 mr-2"></i> Spending Analysis
+            </h3>
+            <div id="analytics-bars" class="space-y-5">
+                <!-- Dynamic Analysis -->
+                <p class="text-center text-slate-300 py-4 italic text-sm">No data to analyze yet.</p>
+            </div>
+        </div>
+
+        <h3 class="font-black text-lg mb-4 tracking-tight">Recent Orders</h3>
+        <div id="history-list" class="space-y-4 flex-1 overflow-y-auto no-scrollbar">
+            <!-- History Items -->
+        </div>
+    </div>
+
+    <!-- Budget Planner -->
+    <div id="budget-planner" class="page p-6">
+        <header class="flex items-center gap-4 mb-12">
+            <button onclick="goBack()" class="p-3 bg-white rounded-2xl shadow-sm"><i
+                    data-lucide="chevron-left"></i></button>
+            <h2 class="text-2xl font-black">Budget Planner</h2>
+        </header>
+
+        <div class="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100">
+            <label class="text-xs font-black text-slate-400 uppercase tracking-widest block mb-6">Monthly Spending
+                Limit</label>
+            <div class="flex items-center text-6xl font-black text-slate-900 border-b-4 border-slate-100 pb-4">
+                <span class="text-blue-600 mr-2">₹</span>
+                <input type="number" id="budget-input" value="1000" class="w-full bg-transparent outline-none">
+            </div>
+            <p class="text-slate-400 text-sm mt-8 leading-relaxed font-medium">SCart uses rule-based AI to monitor your
+                cart. We'll warn you if you're about to exceed this limit.</p>
+            <button onclick="saveBudget()"
+                class="w-full bg-blue-600 text-white py-5 rounded-[2rem] font-black shadow-xl shadow-blue-200 mt-12 active:scale-95 transition-transform">SAVE
+                PREFERENCES</button>
+        </div>
+    </div>
+
+    <!-- Cashier Portal -->
+    <div id="cashier-dashboard" class="page p-6 bg-slate-900">
+        <header class="flex items-center justify-between mb-10">
+            <h2 class="text-2xl font-black text-white">Cashier Portal</h2>
+            <button onclick="showPage('mode-selection')"
+                class="text-rose-400 font-black text-xs uppercase bg-rose-500/10 px-4 py-2 rounded-full">Exit</button>
+        </header>
+
+        <div class="bg-white/10 border border-white/10 p-12 rounded-[3.5rem] text-center mb-10">
+            <div
+                class="w-24 h-24 bg-blue-600 rounded-[2rem] mx-auto mb-8 flex items-center justify-center shadow-2xl shadow-blue-600/40">
+                <i data-lucide="scan-line" class="w-12 h-12 text-white"></i>
+            </div>
+            <h3 class="text-2xl font-black text-white mb-3 tracking-tight">One-Scan Billing</h3>
+            <p class="text-white/40 text-sm leading-relaxed mb-10">Point your camera at the customer's cart QR code to
+                instantly verify and bill.</p>
+            <button onclick="startScanning('cashier')"
+                class="w-full bg-white text-slate-900 py-5 rounded-3xl font-black shadow-2xl">START CAMERA</button>
+        </div>
+
+        <div id="cashier-result" class="hidden animate-[slideUp_0.3s_ease-out]">
+            <div class="bg-white p-8 rounded-[3rem] shadow-2xl">
+                <div class="flex justify-between items-center mb-6">
+                    <h4 class="font-black text-slate-400 uppercase text-xs tracking-widest">Verified Cart</h4>
+                    <span id="cashier-tx-id" class="text-[10px] font-mono bg-slate-100 p-1 rounded">#SC-8271</span>
+                </div>
+                <div id="cashier-items-list" class="space-y-4 mb-8">
+                    <!-- Items -->
+                </div>
+                <div class="bg-blue-50 p-6 rounded-3xl flex justify-between items-center mb-6">
+                    <div>
+                        <p class="text-[10px] text-blue-600 font-black uppercase">Total Bill</p>
+                        <p id="cashier-total" class="text-3xl font-black text-slate-900">₹0.00</p>
+                    </div>
+                    <button onclick="confirmBill()" class="bg-blue-600 text-white px-8 py-4 rounded-2xl font-black">MARK
+                        PAID</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div id="bottom-nav"
+        class="fixed bottom-0 left-0 right-0 h-24 bg-white/80 backdrop-blur-xl border-t border-slate-100 hidden items-center justify-around px-4 z-[80]">
+        <button onclick="showPage('customer-dashboard')" id="nav-home" class="flex flex-col items-center gap-1">
+            <i data-lucide="home" class="w-6 h-6"></i>
+            <span class="text-[9px] font-black uppercase">Home</span>
+        </button>
+        <button onclick="startScanning('product')" id="nav-scan" class="flex flex-col items-center gap-1">
+            <div class="bg-blue-600 text-white p-4 rounded-2xl -mt-12 shadow-xl shadow-blue-200">
+                <i data-lucide="maximize" class="w-7 h-7"></i>
+            </div>
+            <span class="text-[9px] font-black uppercase mt-2">Scan</span>
+        </button>
+        <button onclick="showPage('cart-screen')" id="nav-cart" class="flex flex-col items-center gap-1 relative">
+            <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+            <span class="text-[9px] font-black uppercase">Cart</span>
+            <span id="nav-badge"
+                class="absolute -top-1 -right-2 bg-rose-500 text-white text-[8px] font-black w-4 h-4 rounded-full hidden items-center justify-center">0</span>
+        </button>
+        <button onclick="showPage('loyalty-rewards')" id="nav-rewards" class="flex flex-col items-center gap-1">
+            <i data-lucide="star" class="w-6 h-6 text-amber-500 fill-amber-500"></i>
+            <span class="text-[9px] font-black uppercase">Points</span>
+        </button>
+        <button onclick="showPage('profile-screen')" id="nav-profile" class="flex flex-col items-center gap-1">
+            <i data-lucide="user" class="w-6 h-6"></i>
+            <span class="text-[9px] font-black uppercase">Profile</span>
+        </button>
+    </div>
+
+    <!-- About/Report Page -->
+    <div id="about-project" class="page p-6 pb-28 bg-white">
+        <header class="flex items-center gap-4 mb-10 px-1">
+            <button onclick="goBack()" class="p-3 bg-slate-50 rounded-2xl"><i data-lucide="chevron-left"
+                    class="w-6 h-6"></i></button>
+            <h2 class="text-3xl font-black tracking-tight">System Intel</h2>
+        </header>
+
+        <div class="space-y-6">
+            <div
+                class="bg-indigo-600 rounded-[2.5rem] p-8 text-white shadow-xl shadow-indigo-100 relative overflow-hidden">
+                <div class="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"></div>
+                <h3 class="text-2xl font-black mb-4 relative z-10">SCart AI v2.0</h3>
+                <p class="text-indigo-100 text-sm leading-relaxed font-medium opacity-90 relative z-10">A specialized
+                    retail logic engine designed to reduce checkout friction by 70% while providing personalized
+                    financial oversight.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-slate-50 p-6 rounded-[2.2rem] border border-slate-100">
+                    <i data-lucide="cpu" class="w-6 h-6 text-indigo-600 mb-3"></i>
+                    <h4 class="font-black text-xs uppercase tracking-widest text-slate-400 mb-2">Engine</h4>
+                    <p class="text-sm font-black text-slate-900">Rule-Based Association</p>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-[2.2rem] border border-slate-100">
+                    <i data-lucide="database" class="w-6 h-6 text-rose-600 mb-3"></i>
+                    <h4 class="font-black text-xs uppercase tracking-widest text-slate-400 mb-2">Storage</h4>
+                    <p class="text-sm font-black text-slate-900">Encrypted LocalStore</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 rounded-[2.5rem] p-8 text-white shadow-2xl">
+                <h3 class="text-sm font-black uppercase tracking-[0.2em] text-indigo-400 mb-6 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-indigo-400 rounded-full animate-pulse"></span>
+                    AI Features Deployment
+                </h3>
+                <ul class="space-y-4">
+                    <li class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-white/5 rounded-xl flex items-center justify-center text-emerald-400">
+                            <i data-lucide="check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold">Predictive Suggestions</p>
+                            <p class="text-[10px] text-white/40 uppercase font-black">Active</p>
+                        </div>
+                    </li>
+                    <li class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-white/5 rounded-xl flex items-center justify-center text-emerald-400">
+                            <i data-lucide="check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold">Category Classification</p>
+                            <p class="text-[10px] text-white/40 uppercase font-black">Active</p>
+                        </div>
+                    </li>
+                    <li class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-white/5 rounded-xl flex items-center justify-center text-emerald-400">
+                            <i data-lucide="check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold">Budget AI Monitoring</p>
+                            <p class="text-[10px] text-white/40 uppercase font-black">Active</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="bg-indigo-50 p-8 rounded-[2.5rem] border-2 border-dashed border-indigo-200 text-center">
+                <p class="text-indigo-600 font-black text-xs uppercase tracking-widest mb-2">Developer Notes</p>
+                <p class="text-indigo-900/60 text-xs leading-relaxed font-bold italic">"Focus on hardware integration &
+                    zero-latency scanning for high-traffic environments."</p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/script.js"></script>
+</body>
+
+</html>
